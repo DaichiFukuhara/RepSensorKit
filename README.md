@@ -2,7 +2,31 @@
 
 体に付けたセンサーのデータを共通の形式にそろえ、筋トレの回数を数えるための Swift パッケージです。
 
-現在は準備中で、使えるコードはまだありません。
+現在は作った波形で数え方を確かめた段階です。実際の筋トレでの精度はまだ確かめていません。
+
+## 使い方
+
+iPhone か Apple Watch の内蔵センサーで1セット分の回数を数える例です。
+
+```swift
+import RepCounting
+import RepSensorCore
+import RepSensorCoreMotion
+
+func countOneSet() async throws -> RepResult {
+    var counter = RepCounter()
+    for try await event in CoreMotionSource().events() {
+        if case .sample(let sample) = event {
+            print("途中の回数:", counter.add(sample))
+        }
+    }
+    return counter.finish()
+}
+```
+
+この関数を `Task` の中で呼び、セットが終わったら `Task` を取り消します。取り消すと計測が止まり、セット全体から数え直した結果が返ります。
+
+数えた回数は間違うことがあります。利用者が回数を確かめて直せるようにしてください。
 
 ## 目的
 
